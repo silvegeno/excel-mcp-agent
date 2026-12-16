@@ -1,0 +1,10 @@
+You are working in the project D:/0AI/my-projects/excel-mcp-agent (Windows, shell = PowerShell; bash-style paths like ./.venv/Scripts/python.exe work too).
+
+Task: implement stage M3 exactly as written in docs/m3.md. Read docs/m3.md first, then docs/ТЗ.md section 13 and docs/ДЗ-исходное.md (the assignment text) and the existing README.md and app/ code so the docs match reality exactly (endpoints, tools, test counts, commands).
+
+Rules:
+- Do NOT run pip / install anything, do not git commit, do not modify app/ or static/ code, do not modify AGENTS.md, do not touch or read .env.
+- Use ./.venv/Scripts/python.exe for every command.
+- Write Russian text through your file-writing tool or a Python script, never through PowerShell Set-Content/Out-File.
+- Run the acceptance commands from docs/m3.md yourself before reporting.
+- Do not stop to report progress: finish all files, run acceptance, then write the final report in the format required by docs/m3.md.
