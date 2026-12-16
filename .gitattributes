@@ -1,0 +1,3 @@
+# cmd.exe требует CRLF и ASCII в .cmd — держим концы строк жёстко
+*.cmd text eol=crlf
+*.bat text eol=crlf
