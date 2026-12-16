@@ -140,7 +140,7 @@ def create_app(settings=None):
 
     @app.get("/api/health")
     async def health(request: Request):
-        return {"status": "ok", "mcp_tools": len(request.app.state.mcp.list_tool_names())}
+        return {"status": "ok", "mcp_tools": len(request.app.state.mcp.list_tool_names()), "demo_mode": settings.demo_mode}
 
     async def dispatch(request, method, *args):
         session = request.app.state.sessions[request.state.session_id]

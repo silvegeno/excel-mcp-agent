@@ -1,0 +1,11 @@
+You are working in the project D:/0AI/my-projects/excel-mcp-agent (Windows, shell = PowerShell; bash-style paths like ./.venv/Scripts/python.exe work too).
+
+Task: implement stage M2 exactly as written in docs/m2.md. Read docs/m2.md first, then docs/ТЗ.md section 9 and app/main.py (the endpoints and their response shapes).
+
+Rules:
+- Do NOT run pip / install anything, do not git commit, do not modify docs/ТЗ.md, do not touch .env.
+- Use ./.venv/Scripts/python.exe for every command.
+- No openpyxl/pandas imports in app/.
+- Write Russian text through your file-writing tool or a Python script, never through PowerShell Set-Content/Out-File.
+- Run the acceptance commands from docs/m2.md yourself before reporting.
+- Do not stop to report progress: finish all files, run acceptance, then write the final report in the format required by docs/m2.md.
