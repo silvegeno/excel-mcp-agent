@@ -66,6 +66,18 @@ git clone --depth 1 https://github.com/silvegeno/excel-mcp-agent /tmp/ema-upd  #
 Демо-режим: `DEMO_MODE=1` включает кнопку «Сбросить демо» в шапке интерфейса и лимит
 `DEMO_MAX_MESSAGES=20` на сессию (второй предохранитель после квоты шлюза).
 
+## Приёмка по HTTPS (2026-12-16)
+
+- DNS: `excel-mcp-agent.praktik-ai.ru` → `109.66.243.108` (A-запись added владельцем в панели hostkey).
+- `curl https://excel-mcp-agent.praktik-ai.ru/health` → 200, `{"status":"ok","mcp_tools":21,"demo_mode":true}`.
+- Без cookie: `/` и `/api/requests` → 401.
+- По токену тира `client`: `?k=` → cookie `demo_sid` + `sid`; `POST /api/chat` «Добавь заявку от Анны
+  Смирновой…» → pending, `confirm` → 4-я строка (ID 104) в книге; `/api/reset` → снова 3 строки;
+  `gate.py usage` → `chats 1/5`; `revoke` → 401.
+- Грабли деплоя: `gen_caddy.py --write` нужен `sudo` (файлы в `/etc/caddy/demos` принадлежат root),
+  а без sudo падает `PermissionError`, который теряется, если вывод прогнан через `grep`;
+  проверять `ls /etc/caddy/demos/excel-mcp-agent.caddy`.
+
 ## DNS
 
 `praktik-ai.ru` живёт на NS `ns1.hostkey.ru` / `ns2.hostkey.ru`, wildcard-записи нет:
