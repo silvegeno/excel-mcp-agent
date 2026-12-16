@@ -18,6 +18,21 @@
 - Интернет для LLM и для первой загрузки MCP-сервера. Нужен ключ OpenAI-совместимого провайдера.
 - В локальной сети проекта прямой TLS до LLM-провайдера может не работать. При запущенном локальном прокси укажите `LLM_PROXY=socks5h://127.0.0.1:10808`.
 
+## Быстрый старт (локально, Windows)
+
+Из корня проекта, по порядку:
+
+```shell
+py -3.12 -m venv .venv
+./.venv/Scripts/python.exe -m pip install -r requirements.txt
+cp .env.example .env            # PowerShell: Copy-Item .env.example .env
+./.venv/Scripts/python.exe tools/make_demo_xlsx.py --force
+./.venv/Scripts/python.exe tools/smoke_mcp.py
+./.venv/Scripts/python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+В `.env` обязательно впишите свой `LLM_API_KEY` (см. таблицу переменных ниже). Затем откройте http://127.0.0.1:8000/. Второй способ — двойной клик по `run.cmd` (проверит окружение, создаст книгу, откроет браузер и поднимет сервер).
+
 ## Установка
 
 В Windows из корня проекта создайте окружение и установите зависимости (Git Bash или PowerShell):
@@ -57,13 +72,26 @@ py -3.12 -m venv .venv
 
 ## Запуск
 
-В Windows дважды щёлкните `run.cmd` или выполните в Git Bash/PowerShell:
+В Windows дважды щёлкните `run.cmd` (или выполните `.\run.cmd` в cmd/PowerShell). Скрипт проверит `.venv` и `.env`, при отсутствии создаст `data/requests.xlsx`, откроет http://127.0.0.1:8000/ в браузере и запустит uvicorn на 127.0.0.1:8000.
+
+Вручную то же самое (Git Bash или PowerShell):
 
 ```shell
-./.venv/Scripts/python.exe -m uvicorn app.main:app --port 8000
+./.venv/Scripts/python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 Откройте http://127.0.0.1:8000/. Для Linux замените путь к Python на `.venv/bin/python`. Остановить сервер можно сочетанием Ctrl+C.
+
+### Если run.cmd падает с `'...' is not recognized as an internal or external command`
+
+cmd.exe читает `.cmd` в OEM-кодировке и считает переводом строки только CRLF. Кириллица в тексте скрипта или LF-концы ломают разбор скобочных блоков: cmd режет русские строки на куски и пытается выполнить обрывки как команды. В скрипте допустим только латинский ASCII-текст и CRLF. Проверить и починить:
+
+```shell
+file run.cmd                                  # должно быть: DOS batch file, ASCII text, with CRLF line terminators
+./.venv/Scripts/python.exe -c "p='run.cmd'; d=open(p,'rb').read().replace(b'\r\n',b'\n').replace(b'\n',b'\r\n'); open(p,'wb').write(d)"
+```
+
+После правок в редакторе сохраняйте `run.cmd` в ASCII с переводами строк CRLF (в Notepad++: Кодировки → ANSI, Правка → Преобразования → Windows (CR LF)).
 
 ## Как проверить сценарии задания
 
@@ -87,7 +115,7 @@ py -3.12 -m venv .venv
 ./.venv/Scripts/python.exe -m pytest -q
 ```
 
-Набор содержит 37 обычных тестов и один живой тест, который по умолчанию пропускается. Для живого теста нужны настроенные LLM и доступ к ней:
+Набор содержит 39 обычных тестов и один живой тест, который по умолчанию пропускается. Для живого теста нужны настроенные LLM и доступ к ней:
 
 ```bash
 RUN_LLM_TESTS=1 ./.venv/Scripts/python.exe -m pytest -q -k live

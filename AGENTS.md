@@ -38,6 +38,8 @@ MCP-сервер `excel-mcp-server` (haris-musa/excel-mcp-server, v2.5.4, stdio,
   показывает интерфейс».
 - `pytest.ini`: `basetemp` внутри проекта (`.pytest-tmp/`) — системный TEMP на машине
   недоступен для Windows-python.
+- `run.cmd` — только ASCII (латиница) и CRLF: cmd.exe читает .cmd в OEM-кодировке, кириллица
+  и LF внутри скобочных блоков ломают разбор (`'ное' is not recognized ...`).
 
 ## Запуск
 
