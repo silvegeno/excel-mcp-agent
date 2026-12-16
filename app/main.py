@@ -139,6 +139,7 @@ def create_app(settings=None):
         return {"ok": True, "rows": mapped(data)}
 
     @app.get("/api/health")
+    @app.get("/health")  # без /api — healthcheck Caddy ходит мимо шлюза именно сюда
     async def health(request: Request):
         return {"status": "ok", "mcp_tools": len(request.app.state.mcp.list_tool_names()), "demo_mode": settings.demo_mode}
 
