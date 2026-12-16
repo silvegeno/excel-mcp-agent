@@ -3,6 +3,10 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+.pytest-tmp/
+.pytest-stage-m1a/
+.pytest-stage-m1a2/
+.test-temp-m1a/
 *.log
 data/*.bak
 data/~$*.xlsx

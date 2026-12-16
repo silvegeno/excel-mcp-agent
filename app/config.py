@@ -1,7 +1,7 @@
 """Настройки проекта и параметры локального MCP-сервера."""
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -27,7 +27,7 @@ _ENV_ALLOWLIST = (
 @dataclass(frozen=True)
 class Settings:
     llm_base_url: str
-    llm_api_key: str
+    llm_api_key: str = field(repr=False)
     llm_model: str
     llm_proxy: str
     llm_timeout: float
