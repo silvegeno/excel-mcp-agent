@@ -62,6 +62,21 @@ DEMO_GATE_SECRET=<из /opt/secrets/portfolio.env: EXCEL_MCP_AGENT_SECRET>
   выполнить `sudo -n python3 /opt/demo-gate/gen_caddy.py --write` → `caddy validate` → `systemctl reload caddy`.
 - Квота считается по `POST /api/chat` — форма заявки и чтение таблицы её не расходуют.
 
+## Открытый доступ на время сдачи (2026-12-16 → 2026-12-18)
+
+Чтобы показать работу без выдачи ссылок, в реестре у `excel-mcp-agent` выставлен
+`"public": true` — `gen_caddy.py` для таких проектов (`public_block`) отдаёт лендинг на `/`
+и проксирует приложение **без** `forward_auth` (квоты шлюза и токены не участвуют; на
+приложение по-прежнему действует `DEMO_MODE=1` и `DEMO_MAX_MESSAGES=20` на сессию).
+В лендинге на это время кнопка в шапке — «Открыть демо» → `/app`, в блоке «Доступ» плашка
+`.open-note` с датой окончания.
+
+Вернуть доступ по токенам: убрать `"public"` из записи `excel-mcp-agent` в
+`/opt/demo-gate/projects.json` (бэкап перед правкой), затем
+`sudo -n python3 /opt/demo-gate/gen_caddy.py --write` → `caddy validate` → `systemctl reload caddy`;
+в `landing/index.html` убрать `.open-note` и вернуть в шапке кнопку «Запросить доступ» → `#access`;
+проверка: анонимный `/app` → 401, `/` → 200 (лендинг).
+
 ## Эксплуатация
 
 - Заявка с лендинга (`POST /api/request`) падала с 502, если у проекта в реестре нет тира `friend`:
