@@ -1,0 +1,11 @@
+You are working in the project D:/0AI/my-projects/excel-mcp-agent (Windows, shell = PowerShell; git-bash paths like ./.venv/Scripts/python.exe also work if you run them through bash).
+
+Task: implement stage M0 exactly as written in docs/m0.md. Read docs/m0.md first, then docs/ТЗ.md sections 2, 3, 4, 11 for context only.
+
+Rules:
+- Do NOT run pip / install anything. The virtualenv .venv already has all dependencies.
+- Do NOT use the network, do not call any LLM, do not create .env, do not git commit.
+- Do not create your own MCP server; do not import openpyxl in app/, tools/smoke_mcp.py or tests (only tools/make_demo_xlsx.py may).
+- Write Russian text through your file-writing tool or a Python script, never through PowerShell Set-Content/Out-File (it turns Cyrillic into ????).
+- Run the acceptance commands from docs/m0.md yourself before reporting.
+- Do not stop to report progress: finish all files, run acceptance, then write the final report in the format required by docs/m0.md.
