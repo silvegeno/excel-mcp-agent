@@ -7,9 +7,12 @@ MCP-сервер `excel-mcp-server` (haris-musa/excel-mcp-server, v2.5.4, stdio,
 ## Статус
 
 - 2026-12-16: M0–M3 готовы и приняты (каркас, бэкенд, агент, интерфейс, документация).
-  37 тестов + 1 живой (RUN_LLM_TESTS=1); живой прогон 5 сценариев — `tools/live_scenarios.py`
+  39 тестов + 1 живой (RUN_LLM_TESTS=1); живой прогон 5 сценариев — `tools/live_scenarios.py`
   (вывод в `docs/live-прогон.txt`), скриншоты — `docs/screens/`.
-- Дальше: M4 — демо на портфолио-VPS (слаг `excel-mcp-agent`).
+- 2026-12-16: M4 — демо на портфолио-VPS: `https://excel-mcp-agent.praktik-ai.ru` за шлюзом
+  demo-gate (client 5 сообщений/24 ч, owner без лимита); сервер `/opt/my_projects/excel-mcp-agent`,
+  systemd-юнит `excel-mcp-agent` на 127.0.0.1:8150, реестр шлюза, бэкап; приёмка по HTTPS пройдена.
+  Детали и команды — `docs/deploy-vps.md`. Репозиторий: https://github.com/silvegeno/excel-mcp-agent.
 
 ## Стек
 
