@@ -18,7 +18,18 @@ if not exist "data\requests.xlsx" (
   ".venv\Scripts\python.exe" tools\make_demo_xlsx.py
 )
 
-echo [INFO] Starting server at http://127.0.0.1:8000/  (Ctrl+C to stop)
+".venv\Scripts\python.exe" tools\port_check.py
+if not errorlevel 1 goto start
+
+echo [INFO] Port 8000 is already in use: the server is probably running.
+echo [INFO] Opening http://127.0.0.1:8000/ in the browser. Close the other run.cmd window to restart.
 start "" http://127.0.0.1:8000/
+pause
+exit /b 0
+
+:start
+echo [INFO] Starting server at http://127.0.0.1:8000/  (Ctrl+C to stop)
+echo [INFO] The browser will open when the server is ready.
+start "" /b ".venv\Scripts\python.exe" tools\open_when_ready.py
 ".venv\Scripts\python.exe" -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 pause

@@ -22,7 +22,7 @@ function errorText(status, data) {
 }
 async function api(url, options) {
   let response;
-  try { response = await fetch(url, options); } catch { throw new Error("Ошибка сети. Проверьте соединение и попробуйте ещё раз."); }
+  try { response = await fetch(url, options); } catch { throw new Error("Ошибка сети. Проверьте, что сервер запущен (окно run.cmd), соединение и попробуйте ещё раз."); }
   let data;
   try { data = await response.json(); } catch { throw new Error(`Некорректный ответ сервера (HTTP ${response.status}).`); }
   if (!response.ok) throw new Error(errorText(response.status, data));
