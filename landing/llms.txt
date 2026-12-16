@@ -1,0 +1,15 @@
+# Excel MCP Agent
+
+Учебный проект: AI-агент читает и меняет заявки сервисного центра в книге Excel
+(requests.xlsx) только через MCP-сервер (excel-mcp-server 2.5.4, stdio, openpyxl).
+Запись выполняется после подтверждения человеком в интерфейсе.
+
+Стек: FastAPI, MCP, LLM с tool calling. Интерфейс: чат, таблица заявок, журнал вызовов MCP.
+
+Демо доступно по заявке: 5 сообщений агенту на 24 часа.
+
+Ссылки:
+- Лендинг: https://excel-mcp-agent.praktik-ai.ru/
+- Демо: https://excel-mcp-agent.praktik-ai.ru/app
+- Код: https://github.com/silvegeno/excel-mcp-agent
+- Заявка на доступ: https://praktik-ai.ru/api/request (POST, JSON: project=excel-mcp-agent, note)

@@ -24,6 +24,17 @@ def test_health_route_for_caddy(tmp_path):
         assert client.get("/api/health").json() == body
 
 
+def test_app_routes_serve_interface(tmp_path):
+    """За demo-gate приложение открывается на /app, лендинг занимает /."""
+    app = create_app(_settings(tmp_path))
+    with TestClient(app) as client:
+        for path in ("/", "/app", "/app/"):
+            response = client.get(path)
+            assert response.status_code == 200
+            assert "Заявки сервисного центра" in response.text
+            assert response.headers["cache-control"] == "no-cache"
+
+
 def test_mcp_env_passes_repo_home_and_locale(monkeypatch):
     monkeypatch.setenv("HOME", "/home/ubuntu")
     monkeypatch.setenv("LANG", "C.UTF-8")

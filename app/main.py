@@ -96,8 +96,11 @@ def create_app(settings=None):
         return {"path": str(settings.excel_path), "sheet": SHEET_NAME}
 
     @app.get("/")
+    @app.get("/app")
+    @app.get("/app/")
     async def index():
-        return FileResponse(PROJECT_ROOT / "static" / "index.html")
+        # "/" — локальный запуск, "/app" — адрес приложения за demo-gate (лендинг живёт на "/")
+        return FileResponse(PROJECT_ROOT / "static" / "index.html", headers={"Cache-Control": "no-cache"})
 
     @app.get("/api/requests")
     async def requests(request: Request):

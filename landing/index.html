@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Excel MCP Agent — AI-агент для заявок в Excel через MCP</title>
+  <meta name="description" content="Учебный проект: AI-агент читает и меняет заявки сервисного центра в Excel только через MCP-сервер. Каждая запись — после подтверждения человеком.">
+  <link rel="canonical" href="https://excel-mcp-agent.praktik-ai.ru/">
+  <meta property="og:title" content="Excel MCP Agent — AI-агент для заявок в Excel через MCP">
+  <meta property="og:description" content="Агент читает и меняет заявки сервисного центра в Excel только через MCP. Запись — после подтверждения человеком.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://excel-mcp-agent.praktik-ai.ru/">
+  <link rel="icon" href="/assets/landing/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/landing/styles.v1.css">
+  <script src="/assets/landing/app.v1.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">К содержанию</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/">
+        <img src="/assets/landing/favicon.svg" width="28" height="28" alt="">
+        <span>Excel MCP Agent</span>
+      </a>
+      <nav class="topnav" aria-label="Разделы страницы">
+        <a href="#how">Как работает</a>
+        <a href="#try">Что попробовать</a>
+        <a href="#limits">Ограничения</a>
+        <a class="btn btn-ghost btn-small" href="/app">Открыть демо</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Учебный проект · курс «Разработка AI-агентов на Codex»</p>
+          <h1>AI-агент меняет заявки сервисного центра в Excel — только через MCP</h1>
+          <p class="lede">Вы пишете в чат обычными словами, агент вызывает инструменты MCP-сервера и читает книгу <code>requests.xlsx</code>. Любое изменение таблицы выполняется лишь после того, как вы подтвердили его в интерфейсе.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#access">Запросить доступ</a>
+            <a class="btn btn-ghost" href="/app">Открыть демо</a>
+          </div>
+          <p class="hero-note">FastAPI · MCP stdio · excel-mcp-server 2.5.4 · LLM с tool calling</p>
+        </div>
+        <figure class="shot">
+          <img src="/assets/landing/agent.v1.png" width="1440" height="900" alt="Интерфейс: чат с агентом, таблица заявок и лента вызовов MCP. Агент предлагает добавить заявку и ждёт подтверждения." loading="eager">
+          <figcaption>Запрос в чате, предпросмотр «было → стало» и лента вызовов MCP</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="how">
+      <div class="wrap">
+        <p class="eyebrow">01 · Как это работает</p>
+        <h2>Чат, таблица и журнал вызовов на одном экране</h2>
+        <div class="cards">
+          <article class="card">
+            <h3>Вы формулируете задачу</h3>
+            <p>«Добавь заявку от Анны Смирновой: ноутбук сильно тормозит» — обычный текст в чате, без команд и формул.</p>
+          </article>
+          <article class="card">
+            <h3>Агент вызывает MCP-инструменты</h3>
+            <p>Модель получает только разрешённые инструменты: прочитать книгу, описать лист, записать диапазон, очистить диапазон. Прямого доступа к файлу у неё нет.</p>
+          </article>
+          <article class="card">
+            <h3>Запись ждёт подтверждения</h3>
+            <p>Перед изменением интерфейс показывает, что именно поменяется в ячейках. Кнопки «Подтвердить» и «Отклонить» — решение всегда за человеком.</p>
+          </article>
+          <article class="card">
+            <h3>Бэкенд проверяет данные заново</h3>
+            <p>В момент подтверждения сервер перечитывает затрагиваемые ячейки и сверяет их со снимком. Если книгу успели изменить — запись отменяется.</p>
+          </article>
+        </div>
+        <p class="note">Каждый вызов виден в ленте «Вызовы MCP»: инструмент, параметры, результат или ошибка и длительность. Тот же журнал доступен по <code>GET /api/log</code>.</p>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="try">
+      <div class="wrap">
+        <p class="eyebrow">02 · Что попробовать</p>
+        <h2>Пять сценариев из задания</h2>
+        <ol class="scenarios">
+          <li>«Добавь заявку от Анны Смирновой: ноутбук сильно тормозит» — подтвердите, и в таблице появится строка №104 со статусом «Новый».</li>
+          <li>«Измени статус заявки Анны Смирновой на „В работе“» — подтвердите, статус строки №104 изменится.</li>
+          <li>«Покажи все заявки со статусом „В работе“» — агент покажет две заявки: Соколовой и Смирновой.</li>
+          <li>«Измени статус заявки №999 на „Готово“» — агент сообщит, что такой заявки нет, файл не изменится.</li>
+          <li>«Добавь новую заявку от Дмитрия» — агент уточнит, в чём проблема, и ничего не запишет.</li>
+        </ol>
+        <p class="note">Начните со свежей книги: в интерфейсе есть кнопка «Сбросить демо» — она возвращает три исходные заявки.</p>
+      </div>
+    </section>
+
+    <section class="section" id="limits">
+      <div class="wrap">
+        <p class="eyebrow">03 · Что важно знать</p>
+        <h2>Это демо на учебной книге</h2>
+        <ul class="limits">
+          <li><strong>Книга общая.</strong> Демо пишет в один файл <code>requests.xlsx</code>, поэтому строки видят все, у кого есть доступ. Не вводите реальные персональные данные — используйте синтетические.</li>
+          <li><strong>Квота — на сообщения агенту.</strong> Пять сообщений на 24 часа. Чтение таблицы, обновление экрана и подтверждение изменений в квоту не входят.</li>
+          <li><strong>Состояние — в памяти процесса.</strong> Перезапуск сервера сбрасывает сессии и журнал вызовов; сама книга на диске остаётся.</li>
+          <li><strong>Ключ модели остаётся на сервере.</strong> Браузер общается только с бэкендом проекта.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="access">
+      <div class="wrap">
+        <div class="access-panel">
+          <div class="access-copy">
+            <p class="eyebrow">04 · Доступ</p>
+            <h2>Запросить доступ</h2>
+            <p>Нажмите кнопку — заявка попадёт администратору, а в Telegram придёт ссылка-приглашение. Доступ выдаётся на 24 часа: пять сообщений агенту.</p>
+            <p class="muted">Уже есть доступ? <a href="/app">Открыть демо</a>.</p>
+          </div>
+          <div class="access-side">
+            <ul class="facts">
+              <li><b>5</b> сообщений агенту</li>
+              <li><b>24 часа</b> доступ</li>
+              <li><b>0 ₽</b> демо бесплатное</li>
+            </ul>
+            <form class="access-form" data-access-form data-project="excel-mcp-agent" novalidate>
+              <label for="note">Комментарий (необязательно)</label>
+              <textarea id="note" name="note" rows="2" maxlength="500" placeholder="Например: хочу проверить сценарий с добавлением заявки"></textarea>
+              <button class="btn btn-primary" type="submit" data-submit>Запросить доступ</button>
+              <p class="form-note" id="access-hint">Ссылка придёт в Telegram. Вопросы — <a href="https://t.me/asen_nik">@asen_nik</a>.</p>
+              <p class="form-status" data-status role="status" aria-live="polite"></p>
+              <noscript>
+                <p class="form-note">Форма работает с включённым JavaScript. Напишите в Telegram: <a href="https://t.me/asen_nik">@asen_nik</a>.</p>
+              </noscript>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>Учебный проект студии <a href="https://praktik-ai.ru/">AI-Business-Projects</a>. Код открыт: <a href="https://github.com/silvegeno/excel-mcp-agent">github.com/silvegeno/excel-mcp-agent</a>.</p>
+      <nav aria-label="Ссылки в подвале">
+        <a href="https://praktik-ai.ru/">Портфолио ↗</a>
+        <a href="https://t.me/asen_nik">Telegram ↗</a>
+        <a href="/llms.txt">llms.txt</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

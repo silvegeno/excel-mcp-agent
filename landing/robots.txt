@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://excel-mcp-agent.praktik-ai.ru/sitemap.xml

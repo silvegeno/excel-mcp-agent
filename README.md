@@ -6,6 +6,8 @@
 
 В браузерном приложении AI-агент читает и меняет заявки сервисного центра в `requests.xlsx` только через MCP-сервер.
 
+Публичное демо: https://excel-mcp-agent.praktik-ai.ru/ — страница с описанием и заявкой на доступ, само приложение — https://excel-mcp-agent.praktik-ai.ru/app (по токену, 5 сообщений на 24 часа).
+
 ## Как это работает
 
 `браузер → FastAPI (app/) → агент (LLM, tool calling) → MCP stdio → excel-mcp-server → data/requests.xlsx`
@@ -80,7 +82,7 @@ py -3.12 -m venv .venv
 ./.venv/Scripts/python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Откройте http://127.0.0.1:8000/. Для Linux замените путь к Python на `.venv/bin/python`. Остановить сервер можно сочетанием Ctrl+C.
+Откройте http://127.0.0.1:8000/. Для Linux замените путь к Python на `.venv/bin/python`. Остановить сервер можно сочетанием Ctrl+C. Приложение отвечает и на `/app` (адрес за demo-gate; локально `/` и `/app` отдают один и тот же интерфейс), а `landing/` — статическая страница описания для домена, её раздаёт Caddy.
 
 ### Если run.cmd падает с `'...' is not recognized as an internal or external command`
 
@@ -142,6 +144,10 @@ static/                интерфейс без сборки
   index.html           разметка
   app.js               поведение интерфейса
   styles.css           оформление
+landing/               публичная страница демо (описание и заявка на доступ)
+  index.html           страница, форма «Запросить доступ»
+  assets/landing/      стили, скрипт формы, иконка, скриншот интерфейса
+  robots.txt, sitemap.xml, llms.txt
 tools/                 создание демо-книги и проверки MCP/сценариев
 tests/                 автоматические тесты и заглушка LLM
 docs/                  задание, ТЗ, описание и брифы этапов

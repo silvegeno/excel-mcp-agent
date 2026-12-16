@@ -13,6 +13,7 @@
 | Серверный `.env` | `/opt/my_projects/excel-mcp-agent/.env`, 600; секреты — из `/opt/secrets/portfolio.env` |
 | systemd | `excel-mcp-agent.service`, uvicorn на `127.0.0.1:8150`, `Restart=always` |
 | Шлюз | запись `excel-mcp-agent` в `/opt/demo-gate/projects.json` (`POST ^/api/chat$` → `chats`, client 5/24 ч, owner без лимита) |
+| Лендинг | `/opt/my_projects/excel-mcp-agent/landing` — `index.html`, `assets/landing/*`, `robots.txt`, `sitemap.xml`, `llms.txt`; блок `landing` в реестре |
 | Caddy | `/etc/caddy/demos/excel-mcp-agent.caddy` — только через `gen_caddy.py --write` |
 | Бэкап | добавлено в `FILE_TREES` в `/opt/backups/bin/portfolio_backup.py` |
 
@@ -42,6 +43,25 @@ DEMO_GATE_SECRET=<из /opt/secrets/portfolio.env: EXCEL_MCP_AGENT_SECRET>
 - Квота шлюза считает `POST /api/chat` (5 сообщений на ссылку тира `client`);
   `/api/chat/confirm` и чтение таблицы бесплатны, чтобы сценарий «добавить заявку» помещался в квоту.
 
+## Лендинг на `/`, приложение на `/app`
+
+`/` без cookie `demo_sid`/`praktik_trial` отдаёт статический лендинг из
+`/opt/my_projects/excel-mcp-agent/landing` (описание проекта и форма «Запросить доступ»).
+Приложение живёт на `/app` (оно же отвечает на `/`, когда cookie уже есть: так шлюз
+возвращает с `?k=`). API и статика остаются на `/api/*` и `/static/*` — их проксирует
+существующий handle с `forward_auth`.
+
+- Форма лендинга шлёт `POST https://praktik-ai.ru/api/request` с `{project: "excel-mcp-agent", note}`;
+  CORS уже разрешён — бот (`/opt/praktik/bot.py`) добавляет `host` каждого проекта из реестра
+  в `ALLOWED_ORIGINS` при старте. Ответ — `{id, url}` с deep link в `@praktik_ai_portfolio_bot`.
+- Приложение отвечает на `/app` и `/app/` (`app/main.py`, `Cache-Control: no-cache`), абсолютные
+  `/static/*` и `/api/*` от адреса страницы не зависят.
+- Лендинг в реестре:
+  `"landing": {"type": "static", "root": "/opt/my_projects/excel-mcp-agent/landing", "pages": ["/"], "files": ["/robots.txt","/sitemap.xml","/llms.txt"], "assets": ["/assets/landing/*"]}`.
+- Новый файл лендинга вне `/assets/landing/*` нужно добавить в `files`/`pages` и заново
+  выполнить `sudo -n python3 /opt/demo-gate/gen_caddy.py --write` → `caddy validate` → `systemctl reload caddy`.
+- Квота считается по `POST /api/chat` — форма заявки и чтение таблицы её не расходуют.
+
 ## Эксплуатация
 
 ```bash
@@ -65,6 +85,18 @@ git clone --depth 1 https://github.com/silvegeno/excel-mcp-agent /tmp/ema-upd  #
 
 Демо-режим: `DEMO_MODE=1` включает кнопку «Сбросить демо» в шапке интерфейса и лимит
 `DEMO_MAX_MESSAGES=20` на сессию (второй предохранитель после квоты шлюза).
+
+## Приёмка лендинга и `/app` (2026-12-16)
+
+- Анонимно: `/` → 200 (лендинг, `<title>Excel MCP Agent — …`), `/robots.txt`, `/sitemap.xml`,
+  `/llms.txt`, `/assets/landing/*` → 200; `/app`, `/api/requests`, `/privacy/` → 401; `/health` → 200.
+- Переполнения на 320–1180 px нет (замер в iframe), состояния формы проверены с подменой `fetch`
+  (успех «Заявка принята, номер N» → кнопка «Открыть Telegram», 429, сеть → `@asen_nik`).
+- С токеном `client` (`?k=` → cookie): `/app` → 200, `/static/app.js`, `/api/requests`,
+  `/api/chat` → 200; после `revoke` — 401.
+- CORS: `OPTIONS https://praktik-ai.ru/api/request` с Origin домена → 204 и
+  `access-control-allow-origin: https://excel-mcp-agent.praktik-ai.ru`.
+- Другие домены после `reload caddy`: neon-soul 200, kii-legislation 200, rss-ai 200, birzha 401 (как было).
 
 ## Приёмка по HTTPS (2026-12-16)
 
