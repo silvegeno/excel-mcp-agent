@@ -37,6 +37,7 @@ class Settings:
     demo_mode: bool
     demo_max_messages: int
     demo_gate_secret: str
+    llm_max_tokens: int = 700
 
 
 def load_settings() -> Settings:
@@ -54,6 +55,7 @@ def load_settings() -> Settings:
         demo_mode=os.getenv("DEMO_MODE", "0").strip().lower() in {"1", "true", "yes", "on"},
         demo_max_messages=int(os.getenv("DEMO_MAX_MESSAGES", "20")),
         demo_gate_secret=os.getenv("DEMO_GATE_SECRET", ""),
+        llm_max_tokens=int(os.getenv("LLM_MAX_TOKENS", "700")),
     )
 
 

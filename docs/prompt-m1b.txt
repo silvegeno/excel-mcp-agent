@@ -1,0 +1,12 @@
+You are working in the project D:/0AI/my-projects/excel-mcp-agent (Windows, shell = PowerShell; bash-style paths like ./.venv/Scripts/python.exe work too).
+
+Task: implement stage M1b exactly as written in docs/m1b.md. Read docs/m1b.md first, then docs/ТЗ.md sections 4, 5, 6, 7, 8, 10, 11 for context, and existing code in app/ (mcp_client.py, guards.py, mcp_log.py, main.py, config.py) and tests/test_m1a_backend.py so you reuse the existing helpers.
+
+Rules:
+- Do NOT run pip / install anything, do not git commit, do not modify docs/ТЗ.md.
+- .env exists in the project and contains a real API key: never print it, never write it to logs or reports, and use it only through the settings object inside tests marked RUN_LLM_TESTS=1.
+- Use ./.venv/Scripts/python.exe for every command.
+- No openpyxl/pandas imports in app/ or tests/.
+- Write Russian text through your file-writing tool or a Python script, never through PowerShell Set-Content/Out-File.
+- Run the acceptance commands from docs/m1b.md yourself (including RUN_LLM_TESTS=1 live test) before reporting.
+- Do not stop to report progress: finish all files, run acceptance, then write the final report in the format required by docs/m1b.md.

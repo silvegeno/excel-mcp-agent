@@ -1,5 +1,6 @@
 """HTTP API этапа M1a."""
 import secrets
+import asyncio
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
@@ -7,10 +8,22 @@ from fastapi import FastAPI, Query, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from itsdangerous import BadSignature, URLSafeSerializer
+from pydantic import BaseModel, Field
 
+from app.agent import Agent, MCPUnavailable
+from app.llm import LLMClient, LLMError
 from app.config import HEADERS, PROJECT_ROOT, SEED_ROWS, SHEET_NAME, load_settings
 from app.mcp_client import MCPClient
 from app.mcp_log import MCPLog
+
+
+class ChatInput(BaseModel):
+    message: str = Field(min_length=1, max_length=1000)
+
+
+class ConfirmInput(BaseModel):
+    pending_id: str
+    approve: bool
 
 
 def create_app(settings=None):
@@ -21,11 +34,15 @@ def create_app(settings=None):
         app.state.mcp = MCPClient(settings)
         app.state.log = MCPLog()
         app.state.sessions = {}
+        app.state.session_locks = {}
         app.state.settings = settings
+        app.state.llm = LLMClient(settings)
+        app.state.agent = Agent(app.state.mcp, app.state.log, settings, app.state.llm)
         await app.state.mcp.start()
         try:
             yield
         finally:
+            await app.state.llm.aclose()
             await app.state.mcp.stop()
 
     app = FastAPI(title="Excel MCP Agent", lifespan=lifespan)
@@ -49,6 +66,7 @@ def create_app(settings=None):
             new = False
         request.state.session_id = sid
         request.app.state.sessions.setdefault(sid, {"history": [], "pending": None, "steps": 0, "messages_count": 0})
+        request.app.state.session_locks.setdefault(sid, asyncio.Lock())
         response = await call_next(request)
         if new:
             response.set_cookie("sid", cookie, httponly=True, samesite="lax")
@@ -74,7 +92,8 @@ def create_app(settings=None):
         return [dict(zip(HEADERS, row)) for row in data[1:] if any(v is not None for v in row)]
 
     def read_args():
-        return {"path": str(settings.excel_path), "sheet": SHEET_NAME, "range": "A1:D4"}
+        # без range — сервер отдаёт весь used range, иначе новые строки (A5 и ниже) не видны
+        return {"path": str(settings.excel_path), "sheet": SHEET_NAME}
 
     @app.get("/")
     async def index():
@@ -102,7 +121,11 @@ def create_app(settings=None):
         common = {"path": str(settings.excel_path), "sheet": SHEET_NAME}
         async with request.app.state.mcp.transaction():
             for session in request.app.state.sessions.values():
-                session["pending"] = None
+                if session.get("pending"):
+                    for call in [session["pending"]["call"], *session.get("rest_calls", [])]:
+                        Agent.tool_message(session, call, 'изменение отменено: данные сброшены')
+                    session["pending"] = None
+                    session["rest_calls"] = []
             for name, args in [("clear_range", {**common, "range": "A2:D1000", "clear": "contents"}), ("write_range", {**common, "at": "A2", "rows": SEED_ROWS}), ("read_range", read_args())]:
                 result = await invoke(request, name, args)
                 if not result.ok:
@@ -119,10 +142,30 @@ def create_app(settings=None):
     async def health(request: Request):
         return {"status": "ok", "mcp_tools": len(request.app.state.mcp.list_tool_names())}
 
+    async def dispatch(request, method, *args):
+        session = request.app.state.sessions[request.state.session_id]
+        try:
+            async with request.app.state.session_locks[request.state.session_id]:
+                return await getattr(request.app.state.agent, method)(request.state.session_id, session, *args)
+        except LLMError:
+            return JSONResponse(status_code=503, content={"error": "llm_unavailable", "detail": "LLM недоступен"})
+        except MCPUnavailable as exc:
+            if not session.get('pending'):
+                Agent.close_unanswered(session)
+            return error(str(exc))
+        except LookupError:
+            return JSONResponse(status_code=404, content={"error": "pending_not_found"})
+        except ValueError as exc:
+            code = str(exc)
+            return JSONResponse(status_code=429 if code == 'demo_limit' else 409, content={"error": code})
+
     @app.post("/api/chat")
+    async def chat(request: Request, body: ChatInput):
+        return await dispatch(request, 'chat', body.message)
+
     @app.post("/api/chat/confirm")
-    async def chat_stub():
-        return JSONResponse(status_code=501, content={"error": "not_implemented"})
+    async def confirm(request: Request, body: ConfirmInput):
+        return await dispatch(request, 'confirm', body.pending_id, body.approve)
 
     return app
 

@@ -92,7 +92,7 @@ def test_http_and_reset(settings):
         assert [x["tool"] for x in client.get("/api/log").json()["items"][:3]] == ["read_range", "write_range", "clear_range"]
         client.cookies.clear()
         assert client.get("/api/log").json()["items"] == []
-        assert client.post("/api/chat").status_code == 501
+        assert client.post("/api/chat").status_code == 422
 
 
 def test_disabled_reset_and_unavailable(settings, monkeypatch):
