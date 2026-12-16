@@ -64,6 +64,16 @@ DEMO_GATE_SECRET=<из /opt/secrets/portfolio.env: EXCEL_MCP_AGENT_SECRET>
 
 ## Эксплуатация
 
+- Заявка с лендинга (`POST /api/request`) падала с 502, если у проекта в реестре нет тира `friend`:
+  `bot.py:owner_keyboard()` звал `tier_label(project, "friend")` → `gate.tier_limits` бросает
+  `SystemExit`, а `tier_label` ловил только `Exception` → поток обработчика умирал без ответа.
+  Исправлено 2026-12-16 на VPS (бэкапы `bot.py.bak-20261216`, `gate.py.bak-20261216`): `load_projects`
+  хранит список тиров из реестра, `owner_keyboard` рисует кнопки только по существующим тирам,
+  `tier_label` ловит `SystemExit`. После правки `bot.py` — `systemctl restart praktik-bot`.
+- 401-страница шлюза (`_deny` в `gate.py`) для проекта с `landing` в реестре показывает кнопку
+  «Запросить доступ» на `<host>/#access` — иначе ссылка с лендинга на `/app` у анонима вела в тупик.
+  После правки `gate.py` — `systemctl restart demo-gate`.
+
 ```bash
 # логи и состояние
 systemctl status excel-mcp-agent
